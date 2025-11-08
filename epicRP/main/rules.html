@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rules – EPIC RedM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>*{font-family:Inter, sans-serif}body{background:#111;color:#fff}</style>
+</head>
+<body>
+<header class="fixed top-0 w-full bg-[#111] border-b border-gray-800 z-50">
+  <nav class="max-w-[1440px] mx-auto px-6 py-4 flex items-center justify-between">
+    <!-- Gauche : logo + menu -->
+    <div class="flex items-center gap-8 flex-1 min-w-0">
+      <a href="index.html" class="text-2xl font-bold text-[#b50000] whitespace-nowrap">EPIC RedM</a>
+      <div class="hidden md:flex gap-6 flex-wrap min-w-0">
+        <a href="index.html" class="text-gray-200 hover:text-[#b50000] whitespace-nowrap">Home</a>
+        <a href="story.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Our Story</a>
+        <a href="team.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Our Team</a>
+        <a href="videos.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Videos</a>
+        <a href="rules.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Rules</a>
+        <a href="status.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Server Status</a>
+        <a href="apply.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Apply / Whitelist</a>
+        
+      </div>
+    </div>
+
+    <!-- Droite : badge utilisateur + login/logout -->
+    <div class="flex items-center gap-3 shrink-0">
+      <span id="userTag"
+            class="hidden sm:inline text-gray-300 text-sm truncate max-w-[160px]"
+            title="">
+      </span>
+      <a id="loginBtn"
+         href="/auth/discord"
+         class="px-3 py-1 border border-[#b50000] text-[#b50000] rounded-custom hover:bg-[#b50000] hover:text-white whitespace-nowrap">
+         Login Discord
+      </a>
+      <button id="logoutBtn"
+              class="hidden px-3 py-1 bg-[#333] text-white rounded-custom hover:bg-[#444] whitespace-nowrap">
+        Logout
+      </button>
+    </div>
+  </nav>
+</header>
+
+
+  <main class="pt-24 max-w-3xl mx-auto px-6">
+    <h1 class="text-3xl font-bold mb-6">Règles RP</h1>
+    <p class="text-gray-300 mb-4">En postulant, vous acceptez ces règles :</p>
+    <ul class="list-disc ml-6 space-y-2 text-gray-300">
+      <li>Respect des joueurs et du staff.</li>
+      <li>Pas de metagaming / powergaming.</li>
+      <li>Rester en RP en toutes circonstances.</li>
+      <li>Micro de bonne qualité obligatoire.</li>
+      <li>Connaître la lore et les règles spécifiques du serveur.</li>
+    </ul>
+    <div class="mt-8">
+      <a href="apply.html" class="px-5 py-3 bg-[#b50000] rounded hover:bg-[#950000]">J’ai lu, je postule</a>
+    </div>
+  </main>
+
+  <footer class="bg-[#0a0a0a] border-t border-gray-800 py-12 text-center text-gray-400 mt-12">© EPIC RedM 2025</footer>
+</body>
+</html>

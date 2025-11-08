@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin – Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>*{font-family:Inter, sans-serif}body{background:#111;color:#fff}.rounded{border-radius:10px}.chip{background:#1a1a1a;border:1px solid #333;padding:.15rem .5rem;border-radius:.5rem;font-size:.75rem}</style>
+</head><body class="pt-8 px-4">
+  <div class="max-w-[1200px] mx-auto">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold">Panneau Admin</h1>
+      <div class="flex items-center gap-3">
+        <a href="/admin/login" id="logout" class="px-3 py-1 bg-[#333] rounded hover:bg-[#444]">Déconnexion</a>
+      </div>
+    </div>
+
+    <div class="mb-4 flex gap-3 items-end">
+      <div>
+        <label class="block text-sm text-gray-300 mb-1">Filtrer par statut</label>
+        <select id="filter" class="p-2 rounded border border-gray-700 bg-[#1a1a1a]">
+          <option value="">Tous</option><option value="pending">En attente</option><option value="approved">Approuvées</option><option value="refused">Refusées</option>
+        </select>
+      </div>
+      <p id="msg" class="text-sm text-gray-400"></p>
+    </div>
+
+    <div class="bg-[#0f0f0f] border border-gray-800 rounded p-4 overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-[#141414]">
+          <tr>
+            <th class="px-3 py-2 text-left">ID</th>
+            <th class="px-3 py-2 text-left">Discord</th>
+            <th class="px-3 py-2 text-left">Perso</th>
+            <th class="px-3 py-2 text-left">RP</th>
+            <th class="px-3 py-2 text-left">Âge</th>
+            <th class="px-3 py-2 text-left">Background</th>
+            <th class="px-3 py-2 text-left">Status</th>
+            <th class="px-3 py-2 text-left">Décidé par</th>
+            <th class="px-3 py-2 text-left">Actions</th>
+            <th class="px-3 py-2 text-left">Date</th>
+          </tr>
+        </thead>
+        <tbody id="tb" class="divide-y divide-gray-800"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+const tb=document.getElementById('tb'), msg=document.getElementById('msg');
+
+function sBadge(s){const m={approved:'bg-green-600/20 text-green-300 border-green-700',refused:'bg-red-600/20 text-red-300 border-red-700',pending:'bg-yellow-600/20 text-yellow-300 border-yellow-700'};return `<span class="chip ${m[s]||m.pending} border">${s||'pending'}</span>`}
+function row(r){
+  const bg=(r.background||'').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  return `<tr>
+    <td class="px-3 py-2">${r.id}</td>
+    <td class="px-3 py-2">${r.discord_tag||''}</td>
+    <td class="px-3 py-2">${r.character_name||''}</td>
+    <td class="px-3 py-2">${r.rp_type||''}</td>
+    <td class="px-3 py-2">${r.age||''}</td>
+    <td class="px-3 py-2 max-w-lg"><details><summary class="cursor-pointer text-gray-300">voir</summary><pre class="whitespace-pre-wrap text-gray-300 mt-1">${bg}</pre></details></td>
+    <td class="px-3 py-2">${sBadge(r.status)}</td>
+    <td class="px-3 py-2">${r.decided_by||''}</td>
+    <td class="px-3 py-2">
+      <button data-a="appr" data-id="${r.id}" class="px-2 py-1 bg-green-700/70 rounded text-xs mr-1">Approuver</button>
+      <button data-a="refu" data-id="${r.id}" class="px-2 py-1 bg-red-700/70 rounded text-xs mr-1">Refuser</button>
+      <button data-a="del"  data-id="${r.id}" class="px-2 py-1 bg-[#333] rounded text-xs">Retirer</button>
+    </td>
+    <td class="px-3 py-2">${r.created_at||''}</td>
+  </tr>`
+}
+
+async function load(){
+  const s=document.getElementById('filter').value;
+  const r=await fetch('/api/admin/applications'+(s?`?status=${encodeURIComponent(s)}`:'')); 
+  if(!r.ok){ msg.textContent='Accès refusé'; tb.innerHTML=''; return; }
+  const rows=await r.json();
+  tb.innerHTML=(rows||[]).map(row).join('');
+  msg.textContent = rows?.length ? '' : 'Aucune candidature';
+}
+document.getElementById('filter').addEventListener('change', load);
+document.addEventListener('click', async e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const id=Number(b.dataset.id);
+  if(b.dataset.a==='appr'){ if(!confirm('Confirmer approbation ?')) return; await fetch('/api/admin/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,decision:'approved'})}); load(); }
+  if(b.dataset.a==='refu'){ if(!confirm('Confirmer refus ?')) return; await fetch('/api/admin/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,decision:'refused'})}); load(); }
+  if(b.dataset.a==='del'){ if(!confirm('Supprimer ?')) return; await fetch('/api/admin/applications/'+id,{method:'DELETE'}); load(); }
+});
+document.getElementById('logout').addEventListener('click', async (e)=>{ e.preventDefault(); await fetch('/admin/logout',{method:'POST'}); location.href='/admin/login'; });
+
+load();
+</script>
+</body></html>

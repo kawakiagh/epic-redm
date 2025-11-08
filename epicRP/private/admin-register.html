@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPIC RedM • Créer un compte admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *{font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif}
+    body{background:#111;color:#fff}
+    .bg-login{position:fixed;inset:0;background:url("../main/img/admin-bg.jpg") center/cover no-repeat fixed;z-index:-2}
+    .bg-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(1px);z-index:-1}
+    .rounded-custom{border-radius:12px}
+  </style>
+</head>
+<body>
+  <div class="bg-login"></div>
+  <div class="bg-overlay"></div>
+
+  <main class="min-h-screen grid place-items-center p-4">
+    <div class="w-full max-w-md bg-[#0f0f0f]/90 border border-gray-800 rounded-custom p-6 shadow-xl">
+      <h1 class="text-2xl font-bold mb-4">Créer un compte admin</h1>
+      <form id="registerForm" class="space-y-3">
+        <input id="username" class="w-full p-2 rounded bg-[#1a1a1a] border border-gray-700" placeholder="Nom d'utilisateur" required>
+        <input id="password" type="password" class="w-full p-2 rounded bg-[#1a1a1a] border border-gray-700" placeholder="Mot de passe" required>
+        <input id="confirm" type="password" class="w-full p-2 rounded bg-[#1a1a1a] border border-gray-700" placeholder="Confirmez le mot de passe" required>
+        <button class="w-full py-2 rounded bg-[#b50000] hover:bg-[#950000] transition">Créer le compte</button>
+      </form>
+      <p id="message" class="text-sm text-red-300 mt-3"></p>
+      <div class="mt-6 text-sm text-gray-300">
+        Déjà un compte ? <a href="/admin-login" class="text-[#ff6666] underline">Se connecter</a>
+      </div>
+      <div class="mt-3 text-xs text-gray-400">
+        <a href="/" class="hover:text-white">← Retour au site</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const msg = document.getElementById("message");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const confirm = document.getElementById("confirm").value;
+      if (password !== confirm) { msg.textContent = "Les mots de passe ne correspondent pas."; return; }
+      const res = await fetch("/admin/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        msg.textContent = "✅ Compte créé. En attente d'approbation du superadmin.";
+        msg.classList.remove("text-red-300"); msg.classList.add("text-green-400");
+        form.reset();
+      } else { msg.textContent = data.error || "Erreur lors de l'inscription."; }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPIC RedM • Connexion admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *{font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif}
+    body{background:#111;color:#fff}
+    .bg-login{position:fixed;inset:0;background:url("../main/img/admin-bg.jpg") center/cover no-repeat fixed;z-index:-2}
+    .bg-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(1px);z-index:-1}
+    .rounded-custom{border-radius:12px}
+  </style>
+</head>
+<body>
+  <div class="bg-login"></div>
+  <div class="bg-overlay"></div>
+
+  <main class="min-h-screen grid place-items-center p-4">
+    <div class="w-full max-w-md bg-[#0f0f0f]/90 border border-gray-800 rounded-custom p-6 shadow-xl">
+      <h1 class="text-2xl font-bold mb-4">Connexion admin</h1>
+      <form id="f" class="space-y-3">
+        <input id="u" class="w-full p-2 rounded bg-[#1a1a1a] border border-gray-700" placeholder="Nom d'utilisateur" required>
+        <input id="p" type="password" class="w-full p-2 rounded bg-[#1a1a1a] border border-gray-700" placeholder="Mot de passe" required>
+        <button class="w-full py-2 rounded bg-[#b50000] hover:bg-[#950000] transition">Se connecter</button>
+      </form>
+      <p id="m" class="text-sm text-red-300 mt-3"></p>
+      <div class="mt-6 text-sm text-gray-300">
+        Pas de compte ? <a href="/admin-register" class="text-[#ff6666] underline">Créer un compte</a>
+      </div>
+      <div class="mt-3 text-xs text-gray-400">
+        <a href="/" class="hover:text-white">← Retour au site</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('f').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const r = await fetch('/admin/api/login',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ username: u.value.trim(), password: p.value })
+      });
+      const j = await r.json();
+      if(r.ok && j.ok){ location.href='/admin'; }
+      else { m.textContent = j.error || 'Identifiants invalides'; }
+    });
+  </script>
+</body>
+</html>

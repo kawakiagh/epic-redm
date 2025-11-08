@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply / Whitelist - EPIC RedM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>*{font-family:Inter, sans-serif}body{background:#111;color:#fff}.rounded-custom{border-radius:10px}</style>
+</head>
+<body>
+<header class="fixed top-0 w-full bg-[#111] border-b border-gray-800 z-50">
+  <nav class="max-w-[1440px] mx-auto px-6 py-4 flex items-center justify-between">
+    <!-- Gauche : logo + menu -->
+    <div class="flex items-center gap-8 flex-1 min-w-0">
+      <a href="index.html" class="text-2xl font-bold text-[#b50000] whitespace-nowrap">EPIC RedM</a>
+      <div class="hidden md:flex gap-6 flex-wrap min-w-0">
+        <a href="index.html" class="text-gray-200 hover:text-[#b50000] whitespace-nowrap">Home</a>
+        <a href="story.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Our Story</a>
+        <a href="team.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Our Team</a>
+        <a href="videos.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Videos</a>
+        <a href="rules.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Rules</a>
+        <a href="status.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Server Status</a>
+        <a href="apply.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Apply / Whitelist</a>
+        
+      </div>
+    </div>
+
+    <!-- Droite : badge utilisateur + login/logout -->
+    <div class="flex items-center gap-3 shrink-0">
+      <span id="userTag"
+            class="hidden sm:inline text-gray-300 text-sm truncate max-w-[160px]"
+            title="">
+      </span>
+      <a id="loginBtn"
+         href="/auth/discord"
+         class="px-3 py-1 border border-[#b50000] text-[#b50000] rounded-custom hover:bg-[#b50000] hover:text-white whitespace-nowrap">
+         Login Discord
+      </a>
+      <button id="logoutBtn"
+              class="hidden px-3 py-1 bg-[#333] text-white rounded-custom hover:bg-[#444] whitespace-nowrap">
+        Logout
+      </button>
+    </div>
+  </nav>
+</header>
+
+
+  <main class="relative min-h-screen flex items-center justify-center pt-24">
+    <div class="absolute inset-0 bg-[#3b0000]/60"></div>
+    <div class="relative z-10 w-full max-w-3xl mx-auto px-6 text-center">
+      <h1 class="text-5xl md:text-6xl font-extrabold mb-3">Whitelist Application</h1>
+      <p class="text-gray-300 mb-8">Connecte ton Discord et remplis le formulaire.</p>
+
+      <div class="text-left bg-[#0f0f0f]/80 border border-gray-800 rounded-custom overflow-hidden">
+        <div class="px-6 pt-6 pb-4">
+          <h2 class="text-2xl font-bold mb-1">Formulaire</h2>
+          <p class="text-gray-400 text-sm">Tous les champs sont requis</p>
+        </div>
+        <div class="px-6 pb-6">
+          <form id="whitelistForm" class="flex flex-col gap-4">
+            <input id="discord_tag" type="text" placeholder="Nom Discord (ex: epicrp#0100)" class="p-2 rounded border border-gray-700 bg-[#1a1a1a]" required>
+            <input id="character_name" type="text" placeholder="Nom & prénom du personnage" class="p-2 rounded border border-gray-700 bg-[#1a1a1a]" required>
+            <div class="flex gap-6 text-sm text-gray-300">
+              <label class="flex items-center gap-2"><input type="radio" name="rp_type" value="legal" checked> RP légal</label>
+              <label class="flex items-center gap-2"><input type="radio" name="rp_type" value="illegal"> RP illégal</label>
+            </div>
+            <input id="age" type="number" placeholder="Âge du personnage" class="p-2 rounded border border-gray-700 bg-[#1a1a1a]" required>
+            <textarea id="background" rows="5" placeholder="Background du personnage (histoire, caractère, motivations...)" class="p-2 rounded border border-gray-700 bg-[#1a1a1a]" required></textarea>
+
+            <div class="mt-2 space-y-2 text-sm text-gray-300">
+              <label class="flex items-start gap-2"><input type="checkbox" id="chkMic" class="mt-1"><span>Microphone fonctionnel</span></label>
+              <label class="flex items-start gap-2"><input type="checkbox" id="chk18" class="mt-1"><span>18 ans révolus (IRL)</span></label>
+              <label class="flex items-start gap-2"><input type="checkbox" id="chkRules" class="mt-1"><span>J’ai lu et j’accepte les <a href="rules.html" class="text-[#b50000] underline">règles RP</a></span></label>
+            </div>
+
+            <button id="submitBtn" type="submit" class="w-full px-4 py-3 bg-[#b50000] rounded hover:bg-[#950000] transition opacity-50 cursor-not-allowed" disabled>Envoyer ma candidature</button>
+            <div id="alert" class="hidden mt-3 px-4 py-3 rounded border text-sm"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#0a0a0a] border-t border-gray-800 py-12 text-center text-gray-400">© EPIC RedM 2025</footer>
+
+  <script>
+    const form=document.getElementById('whitelistForm'), submitBtn=document.getElementById('submitBtn'), alertBox=document.getElementById('alert');
+    const reqChecks=['chkMic','chk18','chkRules'].map(id=>document.getElementById(id));
+    const userTag=document.getElementById('userTag'), loginBtn=document.getElementById('loginBtn'), logoutBtn=document.getElementById('logoutBtn');
+    let isLogged=false;
+
+    function updateSubmitState(){ const ok=reqChecks.every(c=>c.checked); submitBtn.disabled=!ok; submitBtn.classList.toggle('opacity-50',!ok); submitBtn.classList.toggle('cursor-not-allowed',!ok); }
+    reqChecks.forEach(c=>c.addEventListener('change',updateSubmitState)); updateSubmitState();
+    function showAlert(type,text){ alertBox.className='mt-3 px-4 py-3 rounded border text-sm '+(type==='ok'?'bg-green-900/20 border-green-700 text-green-200':'bg-red-900/20 border-red-700 text-red-200'); alertBox.textContent=text; alertBox.classList.remove('hidden'); setTimeout(()=>alertBox.classList.add('hidden'),4000); }
+
+    async function checkDiscordLogin(){
+      try{ const r=await fetch('/api/me'); const j=await r.json();
+        if(j.ok&&j.user){ isLogged=true; userTag.textContent="Connecté en tant que "+(j.user.tag||j.user.username); userTag.classList.remove('hidden'); loginBtn.classList.add('hidden'); logoutBtn.classList.remove('hidden'); }
+      }catch{}
+      logoutBtn.addEventListener('click', async()=>{ await fetch('/auth/logout',{method:'POST'}); location.reload(); });
+    }
+    checkDiscordLogin();
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      if(!isLogged){ showAlert('err',"Veuillez d’abord vous connecter avec Discord."); return; }
+      if(submitBtn.disabled){ showAlert('err',"Vous devez cocher les 3 cases pour postuler."); return; }
+      const payload={ discord_tag:document.getElementById('discord_tag').value.trim(), character_name:document.getElementById('character_name').value.trim(), rp_type:document.querySelector('input[name="rp_type"]:checked').value, age:Number(document.getElementById('age').value), background:document.getElementById('background').value.trim() };
+      if(!payload.discord_tag||!payload.character_name||!payload.background||!payload.age){ showAlert('err',"Veuillez remplir tous les champs."); return; }
+      try{ const res=await fetch('/api/whitelist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); const j=await res.json();
+        if(res.ok){ showAlert('ok',"Votre candidature a bien été envoyée !"); form.reset(); updateSubmitState(); } else { showAlert('err', j.message||j.error||"Erreur lors de l'envoi."); }
+      }catch{ showAlert('err',"Erreur réseau — réessaie."); }
+    });
+  </script>
+</body>
+</html>

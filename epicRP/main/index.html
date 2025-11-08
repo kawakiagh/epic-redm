@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPIC RedM – Accueil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>*{font-family:Inter, sans-serif}body{background:#111;color:#fff}.rounded-custom{border-radius:10px}</style>
+</head>
+<body>
+<header class="fixed top-0 w-full bg-[#111] border-b border-gray-800 z-50">
+  <nav class="max-w-[1440px] mx-auto px-6 py-4 flex items-center justify-between">
+    <!-- Gauche : logo + menu -->
+    <div class="flex items-center gap-8 flex-1 min-w-0">
+      <a href="index.html" class="text-2xl font-bold text-[#b50000] whitespace-nowrap">EPIC RedM</a>
+      <div class="hidden md:flex gap-6 flex-wrap min-w-0">
+        <a href="index.html" class="text-gray-200 hover:text-[#b50000] whitespace-nowrap">Home</a>
+        <a href="story.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Our Story</a>
+        <a href="team.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Our Team</a>
+        <a href="videos.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Videos</a>
+        <a href="rules.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Rules</a>
+        <a href="status.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Server Status</a>
+        <a href="apply.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Apply / Whitelist</a>
+        <a href="admin.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Admin</a>
+      </div>
+    </div>
+
+    <!-- Droite : badge utilisateur + login/logout -->
+    <div class="flex items-center gap-3 shrink-0">
+      <span id="userTag"
+            class="hidden sm:inline text-gray-300 text-sm truncate max-w-[160px]"
+            title="">
+      </span>
+      <a id="loginBtn"
+         href="/auth/discord"
+         class="px-3 py-1 border border-[#b50000] text-[#b50000] rounded-custom hover:bg-[#b50000] hover:text-white whitespace-nowrap">
+         Login Discord
+      </a>
+      <button id="logoutBtn"
+              class="hidden px-3 py-1 bg-[#333] text-white rounded-custom hover:bg-[#444] whitespace-nowrap">
+        Logout
+      </button>
+    </div>
+  </nav>
+</header>
+
+
+  <main class="min-h-screen flex items-center justify-center pt-24">
+    <section class="text-center max-w-3xl px-6">
+      <h1 class="text-5xl md:text-6xl font-extrabold mb-4">Authentic Wild West Roleplay</h1>
+      <p class="text-gray-300 mb-8">Rejoins l’aventure. Lis les règles, connecte ton Discord et candidate à la whitelist.</p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="apply.html" class="px-6 py-3 bg-[#b50000] rounded-custom hover:bg-[#950000]">Postuler à la whitelist</a>
+        <a href="rules.html" class="px-6 py-3 border border-gray-700 rounded-custom hover:border-gray-500">Lire les règles</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#0a0a0a] border-t border-gray-800 py-12 text-center text-gray-400">© EPIC RedM 2025</footer>
+
+  <script>
+    async function checkDiscordLogin(){
+      const tag = document.getElementById('userTag'), login=document.getElementById('loginBtn'), logout=document.getElementById('logoutBtn');
+      try{ const r=await fetch('/api/me'); const j=await r.json(); if(j.ok&&j.user){ tag.textContent="Connecté en tant que "+(j.user.tag||j.user.username); tag.classList.remove('hidden'); login.classList.add('hidden'); logout.classList.remove('hidden'); } }catch{}
+      logout.addEventListener('click', async()=>{ await fetch('/auth/logout',{method:'POST'}); location.reload(); });
+    }
+    checkDiscordLogin();
+  </script>
+</body>
+</html>

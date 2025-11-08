@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin – Inscription</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>*{font-family:Inter, sans-serif}body{background:#111;color:#fff}</style>
+</head><body class="min-h-screen flex items-center justify-center px-4">
+  <div class="w-full max-w-sm bg-[#0f0f0f] border border-gray-800 rounded p-6">
+    <h1 class="text-2xl font-bold mb-4">Créer un compte admin</h1>
+    <form id="f" class="space-y-3">
+      <input id="u" class="w-full p-2 rounded border border-gray-700 bg-[#1a1a1a]" placeholder="Nom d'utilisateur">
+      <input id="p" type="password" class="w-full p-2 rounded border border-gray-700 bg-[#1a1a1a]" placeholder="Mot de passe">
+      <button class="w-full py-2 bg-[#b50000] rounded hover:bg-[#950000]">Créer</button>
+    </form>
+    <p id="m" class="text-sm text-green-300 mt-3"></p>
+    <p class="text-sm text-gray-400 mt-6"><a href="/admin/login" class="text-[#b50000] underline">Retour login</a></p>
+  </div>
+<script>
+document.getElementById('f').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const r = await fetch('/admin/signup',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username: u.value.trim(), password: p.value})});
+  const j = await r.json().catch(()=>({}));
+  if(r.ok){ m.textContent = j.message || 'Compte créé. En attente d’approbation.'; }
+  else { m.textContent = j.error || 'Erreur'; m.className='text-sm text-red-300 mt-3'; }
+});
+</script>
+</body></html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – EPIC RedM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    *{font-family:Inter, sans-serif}
+    body{background:#111;color:#fff}
+    .rounded-custom{border-radius:10px}
+    .chip{background:#1a1a1a;border:1px solid #333;padding:.15rem .5rem;border-radius:.5rem;font-size:.75rem}
+    .line-clamp-3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+    .tab-btn{border-bottom:2px solid transparent}
+    .tab-btn.active{border-color:#b50000;color:#fff}
+    .tab-btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;border-color:transparent!important}
+    .btn{padding:.4rem .75rem;border-radius:.5rem}
+    .btn-ghost{background:#333}
+    .btn-ghost:hover{background:#444}
+    .btn-green{background:rgba(21,128,61,.7)}
+    .btn-green:hover{background:rgb(21,128,61)}
+    .btn-red{background:rgba(185,28,28,.7)}
+    .btn-red:hover{background:rgb(185,28,28)}
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="fixed top-0 w-full bg-[#111] border-b border-gray-800 z-50">
+    <nav class="max-w-[1440px] mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-8 flex-1 min-w-0">
+        <a href="index.html" class="text-2xl font-bold text-[#b50000] whitespace-nowrap">EPIC RedM</a>
+        <div class="hidden md:flex gap-6 flex-wrap min-w-0">
+          <a href="index.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Home</a>
+          <a href="apply.html" class="text-gray-400 hover:text-[#b50000] whitespace-nowrap">Apply</a>
+          <a href="admin.html" class="text-white whitespace-nowrap">Admin</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <span id="userTag" class="hidden sm:inline text-gray-300 text-sm truncate max-w-[160px]" title=""></span>
+        <a id="loginDiscord" href="/auth/discord" class="px-3 py-1 border border-[#b50000] text-[#b50000] rounded-custom hover:bg-[#b50000] hover:text-white whitespace-nowrap">Login Discord</a>
+        <button id="logoutDiscord" class="hidden px-3 py-1 bg-[#333] hover:bg-[#444] rounded-custom text-sm">Logout</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN -->
+  <main class="min-h-screen pt-28">
+    <div class="max-w-[1440px] mx-auto px-6 space-y-6">
+      <!-- Barre supérieure -->
+      <div class="bg-[#0f0f0f]/80 border border-gray-800 rounded-custom p-4">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex gap-6">
+            <button id="tabApps" class="tab-btn active text-gray-300 hover:text-white">Candidatures</button>
+            <button id="tabAdmins" class="tab-btn text-gray-300 hover:text-white">Gestion des admins</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="adminBadge" class="chip">...</span>
+            <button id="logoutAdmin" class="btn btn-ghost text-sm">Déconnexion</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION CANDIDATURES -->
+      <section id="secApps" class="space-y-4">
+        <div id="discordWarn" class="hidden bg-yellow-900/20 border border-yellow-700 text-yellow-200 rounded-custom p-4">
+          Connecte-toi avec Discord pour utiliser les actions (facultatif).
+        </div>
+
+        <div class="bg-[#0f0f0f]/80 border border-gray-800 rounded-custom p-4 flex flex-col md:flex-row md:items-end gap-4">
+          <div>
+            <label class="block text-sm text-gray-300 mb-1">Filtrer par statut</label>
+            <select id="filter" class="p-2 rounded border border-gray-700 bg-[#1a1a1a] w-52">
+              <option value="">Tous</option>
+              <option value="pending">En attente</option>
+              <option value="approved">Approuvées</option>
+              <option value="refused">Refusées</option>
+            </select>
+          </div>
+          <p id="msg" class="text-sm text-gray-400"></p>
+        </div>
+
+        <div class="bg-[#0f0f0f]/80 border border-gray-800 rounded-custom overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead class="bg-[#141414] border-b border-gray-800">
+                <tr>
+                  <th class="px-4 py-3 text-left text-gray-300">ID</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Discord</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Personnage</th>
+                  <th class="px-4 py-3 text-left text-gray-300">RP</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Âge</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Background</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Status</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Décidé par</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Actions</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Date</th>
+                </tr>
+              </thead>
+              <tbody id="tbody" class="divide-y divide-gray-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION GESTION DES ADMINS -->
+      <section id="secAdmins" class="hidden space-y-4">
+        <div class="bg-blue-900/20 border border-blue-700 text-blue-200 rounded-custom p-4">
+          Cette section est visible pour tous mais <b>modifiable uniquement par le superadmin</b>.
+        </div>
+
+        <div class="bg-[#0f0f0f]/80 border border-gray-800 rounded-custom overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead class="bg-[#141414] border-b border-gray-800">
+                <tr>
+                  <th class="px-4 py-3 text-left text-gray-300">ID</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Utilisateur</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Rôle</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Créé</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Approuvé</th>
+                  <th class="px-4 py-3 text-left text-gray-300">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAdmins" class="divide-y divide-gray-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODALE BACKGROUND -->
+  <div id="modal" class="hidden fixed inset-0 z-50">
+    <div id="modalBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative mx-auto mt-24 max-w-2xl">
+      <div class="bg-[#0f0f0f] border border-gray-800 rounded-custom p-6 shadow-xl">
+        <div class="flex items-start justify-between gap-4">
+          <h3 class="text-xl font-semibold">Background du personnage</h3>
+          <button id="closeModal" class="btn btn-ghost text-sm">Fermer</button>
+        </div>
+        <div class="mt-4 max-h[70vh] overflow-y-auto pr-2">
+          <pre id="modalText" class="whitespace-pre-wrap text-gray-200"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#0a0a0a] border-t border-gray-800 py-12 text-center text-gray-400 mt-12">
+    <p>© EPIC RedM 2025</p>
+    <p class="mt-2 text-sm">
+      <a href="/admin-login" class="text-gray-500 hover:text-[#b50000]">Espace staff</a>
+    </p>
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    const $ = s => document.querySelector(s);
+    const userTag=$('#userTag'), loginDiscord=$('#loginDiscord'), logoutDiscord=$('#logoutDiscord');
+    const adminBadge=$('#adminBadge'), logoutAdmin=$('#logoutAdmin');
+    const tabApps=$('#tabApps'), tabAdmins=$('#tabAdmins');
+    const secApps=$('#secApps'), secAdmins=$('#secAdmins');
+    const tbody=$('#tbody'), msg=$('#msg');
+    const tbodyAdmins=$('#tbodyAdmins');
+    let isDiscord=false, adminRole='guest';
+
+    /* ----- Discord (facultatif) ----- */
+    async function checkDiscord(){
+      try{
+        const r=await fetch('/api/me'); const j=await r.json();
+        if(j.ok&&j.user){
+          isDiscord=true;
+          const label=j.user.tag||j.user.username;
+          userTag.textContent="Connecté en tant que "+label;
+          userTag.title=label;
+          userTag.classList.remove('hidden');
+          loginDiscord.classList.add('hidden');
+          logoutDiscord.classList.remove('hidden');
+          $('#discordWarn').classList.add('hidden');
+        } else {
+          userTag.classList.add('hidden');
+          loginDiscord.classList.remove('hidden');
+          logoutDiscord.classList.add('hidden');
+          $('#discordWarn').classList.remove('hidden');
+        }
+      }catch{
+        userTag.classList.add('hidden');
+        loginDiscord.classList.remove('hidden');
+        logoutDiscord.classList.add('hidden');
+        $('#discordWarn').classList.remove('hidden');
+      }
+    }
+    logoutDiscord.addEventListener('click', async ()=>{ await fetch('/auth/logout',{method:'POST'}); location.reload(); });
+
+    /* ----- Session admin requise ----- */
+    async function checkAdmin(){
+      const r=await fetch('/admin/api/me'); const j=await r.json();
+      if(j.ok){
+        adminRole=j.admin.role;
+        adminBadge.textContent=`Connecté: ${j.admin.username} (${j.admin.role})`;
+        if(adminRole==='superadmin'){ tabAdmins.removeAttribute('aria-disabled'); tabAdmins.title=''; }
+        else { tabAdmins.setAttribute('aria-disabled','true'); tabAdmins.title='Réservé au superadmin'; }
+      } else {
+        location.href='/admin-login';
+      }
+    }
+    logoutAdmin.addEventListener('click', async ()=>{ await fetch('/admin/api/logout',{method:'POST'}); location.href='/admin-login'; });
+
+    /* ----- Onglets ----- */
+    function activate(t){
+      if(t==='apps'){ tabApps.classList.add('active'); tabAdmins.classList.remove('active'); secApps.classList.remove('hidden'); secAdmins.classList.add('hidden'); }
+      else { tabAdmins.classList.add('active'); tabApps.classList.remove('active'); secAdmins.classList.remove('hidden'); secApps.classList.add('hidden'); }
+    }
+    tabApps.addEventListener('click', ()=>activate('apps'));
+    tabAdmins.addEventListener('click', ()=>{
+      if(tabAdmins.getAttribute('aria-disabled')==='true'){ alert('Onglet réservé au superadmin.'); return; }
+      activate('admins');
+    });
+
+    /* ----- Candidatures ----- */
+    function rowHtml(a){
+      const safeBg=(a.background||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const dis=!isDiscord?'opacity-50 cursor-not-allowed':'';
+      return `
+        <tr>
+          <td class="px-4 py-3 text-gray-300">${a.id}</td>
+          <td class="px-4 py-3 text-gray-300">${a.discord_tag||''}</td>
+          <td class="px-4 py-3 text-gray-300">${a.character_name||''}</td>
+          <td class="px-4 py-3 text-gray-300">${a.rp_type||''}</td>
+          <td class="px-4 py-3 text-gray-300">${a.age||''}</td>
+          <td class="px-4 py-3 text-gray-300 max-w-xl">
+            <div class="line-clamp-3">${safeBg}</div>
+            <button data-bg="${encodeURIComponent(safeBg)}" class="btn btn-ghost text-xs mt-2">Voir tout</button>
+          </td>
+          <td class="px-4 py-3 text-gray-300">${a.status}</td>
+          <td class="px-4 py-3 text-gray-300">${a.decided_by||''}</td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap gap-2">
+              <button data-act="approve" data-id="${a.id}" class="btn btn-green text-xs ${dis}">Approuver</button>
+              <button data-act="refuse"  data-id="${a.id}" class="btn btn-red text-xs ${dis}">Refuser</button>
+              <button data-act="delete"  data-id="${a.id}" class="btn btn-ghost text-xs ${dis}">Retirer</button>
+            </div>
+          </td>
+          <td class="px-4 py-3 text-gray-300">${a.created_at||''}</td>
+        </tr>`;
+    }
+    async function loadApps(){
+      const f=$('#filter').value;
+      const r=await fetch(f?('/api/admin/applications?status='+encodeURIComponent(f)):'/api/admin/applications');
+      if(!r.ok){ msg.textContent='Accès refusé.'; tbody.innerHTML=''; return; }
+      const rows=await r.json();
+      tbody.innerHTML=(rows||[]).map(rowHtml).join('');
+      msg.textContent=rows?.length?'':'Aucune candidature.';
+    }
+    document.addEventListener('click', async (e)=>{
+      const btn=e.target.closest('button'); if(!btn) return;
+      if(btn.dataset.bg){ $('#modalText').textContent=decodeURIComponent(btn.dataset.bg); $('#modal').classList.remove('hidden'); document.body.style.overflow='hidden'; return; }
+      const id=Number(btn.dataset.id);
+      if(btn.dataset.act==='approve'){ if(!confirm("Confirmer l'approbation ?")) return; await fetch('/api/admin/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,decision:'approved'})}); await loadApps(); }
+      if(btn.dataset.act==='refuse'){  if(!confirm("Confirmer le refus ?")) return;     await fetch('/api/admin/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,decision:'refused'})});  await loadApps(); }
+      if(btn.dataset.act==='delete'){  if(!confirm("Supprimer définitivement ?")) return; await fetch('/api/admin/applications/'+id,{method:'DELETE'}); await loadApps(); }
+    });
+    $('#filter').addEventListener('change', loadApps);
+    $('#closeModal').addEventListener('click',()=>{ $('#modal').classList.add('hidden'); document.body.style.overflow=''; });
+    $('#modalBackdrop').addEventListener('click',()=>{ $('#modal').classList.add('hidden'); document.body.style.overflow=''; });
+    document.addEventListener('keydown',(e)=>{ if(e.key==='Escape'){ $('#modal').classList.add('hidden'); document.body.style.overflow=''; } });
+
+    /* ----- Gestion des admins (lecture pour tous, actions superadmin) ----- */
+    function rowAdminHtml(a){
+      const actions = (adminRole==='superadmin')
+        ? (a.role==='pending'
+            ? `<button data-adm="approve" data-id="${a.id}" class="btn btn-green text-xs">Approuver</button>`
+            : (a.role!=='superadmin' ? `<button data-adm="disable" data-id="${a.id}" class="btn btn-ghost text-xs">Désactiver</button>` : '')
+          )
+        : '-';
+      return `
+        <tr>
+          <td class="px-4 py-3 text-gray-300">${a.id}</td>
+          <td class="px-4 py-3 text-gray-300">${a.username}</td>
+          <td class="px-4 py-3 text-gray-300">${a.role}</td>
+          <td class="px-4 py-3 text-gray-300">${a.created_at||''}</td>
+          <td class="px-4 py-3 text-gray-300">${a.approved_at||''}</td>
+          <td class="px-4 py-3 text-gray-300">${actions}</td>
+        </tr>`;
+    }
+    async function loadAdmins(){
+      const r=await fetch('/admin/api/users');
+      if(!r.ok){ tbodyAdmins.innerHTML='<tr><td class="px-4 py-3 text-gray-400" colspan="6">Accès refusé (réservé au superadmin).</td></tr>'; return; }
+      const rows=await r.json();
+      tbodyAdmins.innerHTML=(rows||[]).length ? rows.map(rowAdminHtml).join('') : '<tr><td class="px-4 py-3 text-gray-400" colspan="6">Aucun utilisateur.</td></tr>';
+    }
+    document.addEventListener('click', async (e)=>{
+      const b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.adm==='approve'){ if(!confirm("Approuver ce compte admin ?")) return; await fetch('/admin/api/users/'+b.dataset.id+'/approve',{method:'POST'}); await loadAdmins(); }
+      if(b.dataset.adm==='disable'){ if(!confirm("Désactiver ce compte ?")) return; await fetch('/admin/api/users/'+b.dataset.id+'/disable',{method:'POST'}); await loadAdmins(); }
+    });
+
+    /* ----- Boot ----- */
+    (async()=>{ await checkAdmin(); await checkDiscord(); await loadApps(); await loadAdmins(); })();
+  </script>
+</body>
+</html>
